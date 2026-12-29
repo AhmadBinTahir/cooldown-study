@@ -51,4 +51,9 @@ eae232117aac4555e430ec93fa11e20cfa9e49b86a9440f3617882f634e6d7aa  pypi_releases.
 ```
 
 ## Change log
-None yet.
+- **2026-12-29, after an independent review of the results.** Earlier results are kept in `results/*_before_review.json`. No outcome changed.
+  - npm's own `-security` placeholder versions no longer count as malicious releases (test set 2,266 to 2,262 packages).
+  - The check on unseen attack days was misjudged when it was planned. It removes large attacks by design, whatever the data, so it describes small attacks and not new ones. `extra.py` shows this by drawing the exploration packages again 1,000 times.
+  - Not stated above, now stated: fix events leave out yanked releases and fixes already covered by another known advisory. `with_covered_fixes` gives the cost with them.
+  - The PyPI release dates had been downloaded for an earlier study before this protocol was written. The age of PyPI fixes had not been examined.
+  - Exploratory additions, chosen after seeing the results: attack size, weekly downloads, what the registry did with the release, follow-up of at least 90 days, last listed release as the start, and exact times for the cost.

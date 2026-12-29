@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Loud Attacks, Quiet Attacks: What a Waiting Period for New Releases Buys and Costs"
+type: article
+authors:
+  - family-names: Bin Tahir
+    given-names: Ahmad
+    affiliation: ABT Dev Services
+date-released: 2026-12-29
+url: "https://github.com/AhmadBinTahir/cooldown-study"
+license: MIT

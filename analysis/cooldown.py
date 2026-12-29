@@ -33,7 +33,7 @@ def takeovers(records, times, min_age=90, min_versions=1):
             continue
         t = {v: when(x) for v, x in d["time"].items() if v not in ("created", "modified", "unpublished") and isinstance(x, str)}
         bad = {v for vs, _ in by[p] for v in vs}
-        mal = [t[v] for v in bad if v in t]
+        mal = [t[v] for v in bad if v in t and "security" not in v]  # npm's own placeholder is not an attack
         if not mal:
             C["malicious release has no time"] += 1
             continue
@@ -111,7 +111,8 @@ def cost(events, seed=1):
             "rise_3_to_14": e(held[i[14]].mean() - held[i[3]].mean(), bh[:, i[14]] - bh[:, i[3]])}
 
 
-def fix_ages(eco, zip_path, rel_path):
+def fix_ages(eco, zip_path, rel_path, covered=False):
+    """Fix events. Fixes that another known advisory already covers are left out unless covered=True."""
     from packaging.utils import canonicalize_name
     from packaging.version import Version
     from core import fixes, load
@@ -127,7 +128,7 @@ def fix_ages(eco, zip_path, rel_path):
             except ValueError:
                 pass
     end = max(a.day for l in advs.values() for a in l)
-    return [f for f in fixes(advs, rel, end) if not f.dirty_min]
+    return [f for f in fixes(advs, rel, end) if covered or not f.dirty_min]
 
 
 def main():
@@ -145,6 +146,7 @@ def main():
         F = fix_ages(*sys.argv[2:5])
         ev = lambda G: cost([(f.package, (f.day - f.min_released).days) for f in G])
         R = {"main": ev([f for f in F if f.day >= date(2025, 1, 1)]), "all_years": ev(F),
+             "with_covered_fixes": ev([f for f in fix_ages(*sys.argv[2:5], covered=True) if f.day >= date(2025, 1, 1)]),
              "high_critical": ev([f for f in F if f.day >= date(2025, 1, 1) and f.severe_batch])}
     json.dump(R, open(sys.argv[-1], "w", newline="\n"), indent=1)
     print(json.dumps(R["main"]), R.get("flow", ""))

@@ -38,3 +38,17 @@ def test_attack_day_average():
 def test_cost():
     r = cost([("a", 0), ("b", 5), ("c", 100), ("d", 7)])
     assert r["held_back"][7]["est"] == .5 and r["mean_extra_days"][7]["est"] == 9 / 4
+
+
+def test_last_burst_ignores_older_listed_release():
+    from extra import last_burst
+    rec = [["p", ["1.5", "2.0"], "2025-06-03T00:00:01Z", "a"]]
+    tm = {"p": T(**{"1_0": "2024-01-01T00:00:00Z", "1_5": "2025-01-01T00:00:01Z", "2_0": "2025-06-02T00:00:01Z"})}
+    rows, _ = takeovers(rec, tm)
+    assert rows[0][2] == 153 and last_burst(rec, tm, rows)[0][2] == 1
+
+
+def test_registry_placeholder_is_not_an_attack():
+    rec = [["p", ["0.0.1-security"], "2025-01-05T00:00:01Z", "a"]]
+    rows, flow = takeovers(rec, {"p": T(**{"1_0": "2024-01-01T00:00:00Z"}) | {"time": {"1.0": "2024-01-01T00:00:00Z", "0.0.1-security": "2025-01-04T00:00:01Z"}}})
+    assert not rows and flow["malicious release has no time"] == 1
